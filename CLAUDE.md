@@ -110,8 +110,8 @@ The `no.entur.uttu.ext.entur.security` package is currently empty (placeholder d
 
 ## Deployment
 
-Containerized via the multi-stage `Dockerfile`: a Liberica JRE builder stage extracts the Spring
-Boot layered jar, and the runtime stage is `gcr.io/distroless/java25-debian13:nonroot` (Temurin
+Containerized via the multi-stage `Dockerfile`: a builder stage on the same distroless
+image extracts the Spring Boot layered jar, and the runtime stage is `gcr.io/distroless/java25-debian13:nonroot` (Temurin
 JRE, no shell, no package manager, uid 65532). JVM flags are passed with `JDK_JAVA_OPTIONS`, which
 the `java` launcher reads itself; the runtime config file is mounted at
 `/etc/application-config/application.properties`, matching the Helm chart under `helm/baba`.
