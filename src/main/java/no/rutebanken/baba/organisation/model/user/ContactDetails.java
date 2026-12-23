@@ -19,9 +19,13 @@ package no.rutebanken.baba.organisation.model.user;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import javax.jdo.annotations.Unique;
 
 @Entity
+@Table(
+  uniqueConstraints = {
+    @UniqueConstraint(name = "contact_details_unique_email", columnNames = { "email" }),
+  }
+)
 public class ContactDetails {
 
   @Id
@@ -40,8 +44,7 @@ public class ContactDetails {
 
   private String phone;
 
-  // Email address must be unique in Auth0
-  @Unique
+  // The email address identifies the user in the permission store: it must be unique.
   @NotNull
   private String email;
 

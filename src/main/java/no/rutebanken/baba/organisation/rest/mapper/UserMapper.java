@@ -97,7 +97,13 @@ public class UserMapper implements DTOMapper<User, UserDTO> {
   public User updateFromDTO(UserDTO dto, User entity) {
     entity.setPersonalAccount(dto.personalAccount);
 
-    entity.setContactDetails(fromDTO(dto.contactDetails));
+    // The existing contact details are updated in place: replacing them would insert the new row
+    // before deleting the old one, and violate the unique constraint on the email address.
+    if (dto.contactDetails != null && entity.getContactDetails() != null) {
+      updateFromDTO(dto.contactDetails, entity.getContactDetails());
+    } else {
+      entity.setContactDetails(fromDTO(dto.contactDetails));
+    }
 
     if (dto.organisationRef != null) {
       entity.setOrganisation(organisationRepository.getOneByPublicId(dto.organisationRef));
@@ -132,7 +138,10 @@ public class UserMapper implements DTOMapper<User, UserDTO> {
     if (dto == null) {
       return null;
     }
-    ContactDetails entity = new ContactDetails();
+    return updateFromDTO(dto, new ContactDetails());
+  }
+
+  private ContactDetails updateFromDTO(ContactDetailsDTO dto, ContactDetails entity) {
     entity.setFirstName(dto.firstName);
     entity.setLastName(dto.lastName);
     entity.setEmail(dto.email == null ? null : dto.email.toLowerCase(Locale.ROOT));

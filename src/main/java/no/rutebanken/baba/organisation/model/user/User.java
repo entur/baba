@@ -29,7 +29,6 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import java.util.HashSet;
 import java.util.Set;
-import javax.jdo.annotations.Unique;
 import no.rutebanken.baba.organisation.model.VersionedEntity;
 import no.rutebanken.baba.organisation.model.organisation.Organisation;
 import no.rutebanken.baba.organisation.model.responsibility.ResponsibilitySet;
@@ -42,12 +41,12 @@ import no.rutebanken.baba.organisation.model.responsibility.ResponsibilitySet;
       name = "user_unique_username",
       columnNames = { "privateCode", "entityVersion" }
     ),
+    @UniqueConstraint(name = "user_account_unique_username", columnNames = { "username" }),
   }
 )
 public class User extends VersionedEntity {
 
   @NotNull
-  @Unique
   private String username;
 
   private boolean personalAccount = true;
