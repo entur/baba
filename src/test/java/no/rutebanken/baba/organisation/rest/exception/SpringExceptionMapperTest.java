@@ -20,6 +20,7 @@ import jakarta.validation.ValidationException;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.TransactionSystemException;
 
 class SpringExceptionMapperTest {
@@ -36,5 +37,31 @@ class SpringExceptionMapperTest {
     Response rsp = new SpringExceptionMapper()
       .toResponse(new TransactionSystemException("", new RuntimeException()));
     Assertions.assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), rsp.getStatus());
+  }
+
+  @Test
+  void testMapDuplicateEmailToConflictWithoutSqlDetails() {
+    Response rsp = new SpringExceptionMapper()
+      .toResponse(
+        new DataIntegrityViolationException(
+          "could not execute statement [violates unique constraint \"contact_details_unique_email\"]",
+          new RuntimeException("insert into contact_details (email) values (?)")
+        )
+      );
+    Assertions.assertEquals(Response.Status.CONFLICT.getStatusCode(), rsp.getStatus());
+    Assertions.assertEquals("A user with this email address already exists", rsp.getEntity());
+  }
+
+  @Test
+  void testMapUnknownIntegrityViolationToConflictWithoutSqlDetails() {
+    Response rsp = new SpringExceptionMapper()
+      .toResponse(
+        new DataIntegrityViolationException(
+          "could not execute statement",
+          new RuntimeException("delete from role where pk=?")
+        )
+      );
+    Assertions.assertEquals(Response.Status.CONFLICT.getStatusCode(), rsp.getStatus());
+    Assertions.assertEquals("The request conflicts with existing data", rsp.getEntity());
   }
 }

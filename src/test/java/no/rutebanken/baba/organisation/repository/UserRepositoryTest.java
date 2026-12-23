@@ -49,7 +49,7 @@ class UserRepositoryTest extends BaseIntegrationTest {
       .withUsername("raffen")
       .withPrivateCode("2")
       .withOrganisation(defaultOrganisation)
-      .withContactDetails(minimalContactDetails())
+      .withContactDetails(minimalContactDetails("valid1@email.org"))
       .build();
     User createdUser = userRepository.saveAndFlush(user);
 
@@ -57,9 +57,9 @@ class UserRepositoryTest extends BaseIntegrationTest {
     Assertions.assertEquals("User:2", fetchedUser.getId());
   }
 
-  protected ContactDetails minimalContactDetails() {
+  protected ContactDetails minimalContactDetails(String email) {
     ContactDetails contactDetails = new ContactDetails();
-    contactDetails.setEmail("valid@email.org");
+    contactDetails.setEmail(email);
     return contactDetails;
   }
 
@@ -89,7 +89,7 @@ class UserRepositoryTest extends BaseIntegrationTest {
         .withPrivateCode("userWithRespSet")
         .withOrganisation(defaultOrganisation)
         .withResponsibilitySets(Set.of(responsibilitySet))
-        .withContactDetails(minimalContactDetails())
+        .withContactDetails(minimalContactDetails("valid2@email.org"))
         .build()
     );
     User userWithoutRespSet = userRepository.saveAndFlush(
@@ -98,7 +98,7 @@ class UserRepositoryTest extends BaseIntegrationTest {
         .withUsername("userWithoutRespSet")
         .withPrivateCode("userWithoutRespSet")
         .withOrganisation(defaultOrganisation)
-        .withContactDetails(minimalContactDetails())
+        .withContactDetails(minimalContactDetails("valid3@email.org"))
         .build()
     );
     List<User> usersWithRespSet = userRepository.findUsersWithResponsibilitySet(responsibilitySet);

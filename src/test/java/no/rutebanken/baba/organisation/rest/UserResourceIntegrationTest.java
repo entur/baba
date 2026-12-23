@@ -116,7 +116,7 @@ class UserResourceIntegrationTest extends BaseIntegrationTest {
       "first",
       "last",
       "phone",
-      "email@email.com"
+      "notification.config@email.com"
     );
     UserDTO user = createUser(
       "userWithNotificationConfig",
@@ -146,10 +146,10 @@ class UserResourceIntegrationTest extends BaseIntegrationTest {
       "first",
       "last",
       "phone",
-      "email@email.com"
+      "responsibility.sets@email.com"
     );
     UserDTO user = createUser(
-      "userName",
+      "userWithResponsibilitySets",
       TestConstantsOrganisation.ORGANISATION_ID,
       contactDetails
     );
@@ -184,6 +184,41 @@ class UserResourceIntegrationTest extends BaseIntegrationTest {
     Assertions.assertTrue(
       Arrays.stream(array).anyMatch(r -> r.username.equals(user.username.toLowerCase()))
     );
+  }
+
+  @Test
+  void createUserWithExistingEmailIsRejected() {
+    URI uri = postUser("firstuser", "shared@email.com").getHeaders().getLocation();
+    Assertions.assertNotNull(uri);
+    try {
+      // The email is stored in lower case: the comparison is case-insensitive
+      ResponseEntity<String> duplicate = postUser("seconduser", "Shared@Email.com");
+      Assertions.assertEquals(HttpStatus.CONFLICT, duplicate.getStatusCode());
+    } finally {
+      restTemplate.delete(uri);
+    }
+  }
+
+  @Test
+  void createUserWithExistingUsernameIsRejected() {
+    URI uri = postUser("sameuser", "first@email.com").getHeaders().getLocation();
+    Assertions.assertNotNull(uri);
+    try {
+      // The username is stored in lower case: the comparison is case-insensitive
+      ResponseEntity<String> duplicate = postUser("SameUser", "second@email.com");
+      Assertions.assertEquals(HttpStatus.CONFLICT, duplicate.getStatusCode());
+    } finally {
+      restTemplate.delete(uri);
+    }
+  }
+
+  private ResponseEntity<String> postUser(String username, String email) {
+    UserDTO user = createUser(
+      username,
+      TestConstantsOrganisation.ORGANISATION_ID,
+      new ContactDetailsDTO("first", "last", "phone", email)
+    );
+    return restTemplate.postForEntity(PATH, user, String.class);
   }
 
   protected UserDTO createUser(
